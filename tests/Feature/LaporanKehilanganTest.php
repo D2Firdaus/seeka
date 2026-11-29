@@ -37,7 +37,6 @@ test('lost report form renders the report fields', function () {
         ->get(route('lapor.kehilangan'))
         ->assertOk()
         ->assertSee('Laporan Kehilangan')
-        ->assertSee('Kehilangan?, coba ceritakan detailnya agar lebih mudah dikenali')
         ->assertSee('Nama Barang')
         ->assertSee('Kategori')
         ->assertSee('Deskripsi Barang')

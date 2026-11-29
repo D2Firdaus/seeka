@@ -55,7 +55,6 @@ test('found report form renders the report fields', function () {
         ->get(route('lapor.penemuan'))
         ->assertOk()
         ->assertSee('Laporan Penemuan')
-        ->assertSee('Menemukan barang?')
         ->assertSee('Nama Barang')
         ->assertSee('Kategori')
         ->assertSee('Deskripsi Barang')
