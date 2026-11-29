@@ -9,10 +9,6 @@
                 Laporan Kehilangan
             </h1>
 
-            <p class="mt-3 text-title font-display font-normal text-ink-soft">
-                Kehilangan?, coba ceritakan detailnya agar lebih mudah dikenali
-            </p>
-
             @if ($errors->any())
                 <x-alert type="error" class="mt-7">{{ $errors->first() }}</x-alert>
             @endif

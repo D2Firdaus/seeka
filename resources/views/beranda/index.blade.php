@@ -4,19 +4,9 @@
 
 @section('content')
     <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-8 sm:px-8">
-        <h1 class="text-display font-display">SEEKA</h1>
+        <h1 class="text-display font-display mb-[1.15em]">Pencarian</h1>
 
-        <p class="mt-3 max-w-md text-title font-display font-normal text-ink-soft">
-            Bantu Barang Kembali Kepada Pemiliknya
-        </p>
-
-        <a href="#"
-            class="mt-5 inline-flex items-center gap-2 rounded-control border-[0.5px] border-line bg-white px-4 py-2 text-label transition hover:border-black/40">
-            <x-icons.book class="h-5 w-5" />
-            Panduan
-        </a>
-
-        <form method="GET" action="{{ route('home') }}" class="mt-6">
+        <form method="GET" action="{{ route('home') }}">
             <div class="flex flex-wrap items-stretch gap-3">
                 <div class="flex h-11 min-w-[12rem] flex-1 items-stretch lg:h-[3.125rem]">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Judul Barang"
@@ -43,13 +33,13 @@
         </form>
 
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p class="hidden min-[512px]:block text-body-sm text-muted">
+            <p class="hidden min-[512px]:block text-label text-ink-soft">
                 Menampilkan {{ $items->firstItem() ?? 0 }}–{{ $items->lastItem() ?? 0 }} dari {{ $items->total() }} data
             </p>
 
-            <p class="min-[512px]:hidden text-body-sm text-muted">
-                {{ $items->firstItem() ?? 0 }}–{{ $items->lastItem() ?? 0 }}<span
-                    class="hidden min-[360px]:inline"> dari {{ $items->total() }}</span> data
+            <p class="min-[512px]:hidden text-label text-ink-soft">
+                {{ $items->firstItem() ?? 0 }}–{{ $items->lastItem() ?? 0 }}<span class="hidden min-[360px]:inline"> dari
+                    {{ $items->total() }}</span> data
             </p>
 
             <form method="GET" action="{{ route('home') }}" class="flex items-center gap-2">
@@ -58,13 +48,12 @@
                         @continue
                     @endif
                     @foreach (Arr::wrap($value) as $entry)
-                        <input type="hidden" name="{{ is_array($value) ? $key.'[]' : $key }}" value="{{ $entry }}">
+                        <input type="hidden" name="{{ is_array($value) ? $key . '[]' : $key }}" value="{{ $entry }}">
                     @endforeach
                 @endforeach
 
-                <label for="per_page" class="text-label text-ink-soft"><span
-                        class="hidden min-[512px]:inline">Data per halaman</span><span
-                        class="min-[512px]:hidden">Menampilkan</span></label>
+                <label for="per_page" class="text-label text-ink-soft"><span class="hidden min-[512px]:inline">Data per
+                        halaman</span><span class="min-[512px]:hidden">Menampilkan</span></label>
 
                 <div class="relative">
                     <select id="per_page" name="per_page" onchange="this.form.submit()"

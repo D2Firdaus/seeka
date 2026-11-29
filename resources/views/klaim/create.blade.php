@@ -8,10 +8,6 @@
             <h1 class="text-display font-display mb-[1.15em]">
                 Ajukan Klaim
             </h1>
-
-            <p class="mt-3 text-title font-display font-normal text-ink-soft">
-                Buktikan bahwa barang temuan ini adalah milik Anda
-            </p>
         </header>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,42rem)_1fr] lg:items-start lg:gap-12">
@@ -55,7 +51,7 @@
                             Deskripsi Bukti Kepemilikan<span class="text-primary">*</span>
                         </label>
                         <textarea id="proof_description" name="proof_description" rows="6" required
-                            placeholder="Jelaskan detail spesifik yang membuktikan barang ini milik Anda (misal: ciri khusus tersembunyi, isi di dalam barang, nomor seri, goresan unik, stiker, wallpaper hp, dll)."
+                            placeholder="Jelaskan detail spesifik yang membuktikan barang ini milik Anda"
                             class="w-full resize-none rounded-control border-[0.5px] border-line bg-white px-3.5 py-3 text-body text-ink outline-none transition placeholder:text-black/40 focus:border-primary">{{ old('proof_description') }}</textarea>
                         <p class="mt-1.5 text-caption text-muted">
                             Admin akan mencocokkan deskripsi ini dengan ciri rahasia barang yang disimpan oleh penemu.

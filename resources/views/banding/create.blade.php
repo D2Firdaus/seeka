@@ -8,10 +8,6 @@
             <h1 class="text-display font-display">
                 Ajukan Banding
             </h1>
-
-            <p class="mt-3 text-title font-display font-normal text-ink-soft">
-                Sanggah status klaim barang dan ajukan peninjauan ulang kepemilikan
-            </p>
         </header>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,42rem)_1fr] lg:items-start lg:gap-12">
@@ -25,8 +21,10 @@
                 <div class="mb-6 rounded-control border-[0.5px] border-line bg-surface p-4 text-body-sm text-ink-soft">
                     <p class="font-semibold text-ink">Informasi Status Barang</p>
                     <p class="mt-1">
-                        Barang ini saat ini tercatat berstatus <span class="font-semibold text-ink">{{ $item->status === 'returned' ? 'Dikembalikan' : 'Diklaim' }}</span>.
-                        Jika Anda meyakini barang ini milik Anda dan bukan milik pihak yang telah mengklaimnya, silakan sampaikan alasan dan sanggahan Anda dengan jelas.
+                        Barang ini saat ini tercatat berstatus <span
+                            class="font-semibold text-ink">{{ $item->status === 'returned' ? 'Dikembalikan' : 'Diklaim' }}</span>.
+                        Jika Anda meyakini barang ini milik Anda dan bukan milik pihak yang telah mengklaimnya, silakan
+                        sampaikan alasan dan sanggahan Anda dengan jelas.
                     </p>
                 </div>
 
@@ -49,7 +47,8 @@
                         <input type="checkbox" name="declaration" value="1" required @checked(old('declaration'))
                             class="mt-1 h-4 w-4 rounded-control border-line accent-primary" />
                         <span>
-                            Saya menyatakan bahwa informasi sanggahan dan alasan banding ini adalah benar dan dapat dipertanggungjawabkan.<span class="text-primary">*</span>
+                            Saya menyatakan bahwa informasi sanggahan dan alasan banding ini adalah benar dan dapat
+                            dipertanggungjawabkan.<span class="text-primary">*</span>
                         </span>
                     </label>
 
