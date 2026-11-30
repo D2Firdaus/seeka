@@ -161,12 +161,12 @@
                     </section>
 
                     <section class="rounded-control border-[0.5px] border-line bg-white p-5">
-                        <p class="text-caption text-muted">Serah Terima</p>
+                        <p class="text-caption text-muted">Banding</p>
                         <p class="mt-1 text-headline font-display text-ink">
-                            {{ $stats['handoversGiven'] + $stats['handoversReceived'] }}
+                            {{ $stats['disputes'] }}
                         </p>
                         <p class="mt-1 text-body-sm text-muted">
-                            {{ $stats['handoversReceived'] }} diterima · {{ $stats['handoversGiven'] }} diserahkan
+                            {{ $stats['openDisputes'] }} terbuka
                         </p>
                     </section>
                 </div>
@@ -175,7 +175,7 @@
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-title font-display">Laporan Terbaru</h2>
 
-                        <a href="#" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
+                        <a href="{{ route('laporan.saya') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                     </div>
 
                     <ul class="mt-4 divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">
@@ -238,7 +238,7 @@
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-title font-display">Klaim Terbaru</h2>
 
-                        <a href="#" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
+                        <a href="{{ route('klaim.saya') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                     </div>
 
                     <ul class="mt-4 divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">
@@ -278,11 +278,7 @@
 
                 @if ($user->disputesReported->isNotEmpty())
                     <section class="mt-8">
-                        <div class="flex items-center justify-between gap-3">
-                            <h2 class="text-title font-display">Banding Terbaru</h2>
-
-                            <a href="#" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
-                        </div>
+                        <h2 class="text-title font-display">Banding Terbaru</h2>
 
                         <ul class="mt-4 divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">
                             @foreach ($user->disputesReported as $dispute)

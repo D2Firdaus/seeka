@@ -27,8 +27,8 @@ class ProfileController extends Controller
             'foundReports' => $user->items()->where('type', 'found')->count(),
             'claims' => $user->claims()->count(),
             'pendingClaims' => $user->claims()->where('status', 'pending')->count(),
-            'handoversGiven' => $user->handoversGiven()->count(),
-            'handoversReceived' => $user->handoversReceived()->count(),
+            'disputes' => $user->disputesReported()->count(),
+            'openDisputes' => $user->disputesReported()->where('status', 'open')->count(),
         ];
 
         return view('profil.show', [
@@ -50,7 +50,7 @@ class ProfileController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s-]{6,20}$/'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^(?=.*\d)[0-9+\s-]{6,20}$/'],
         ];
 
         $messages = [

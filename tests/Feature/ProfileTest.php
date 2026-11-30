@@ -308,3 +308,19 @@ test('nim nip unique rule excludes the current user by user_id not id', function
     expect($queries)->toContain('user_id')
         ->and($queries)->not->toContain('"id" <>');
 });
+
+test('profile page shows dispute stats and links to user reports and claims', function () {
+    $user = User::factory()->create();
+    $item = Item::factory()->create(['type' => 'found', 'status' => 'claimed']);
+    $claim = Claim::factory()->approved()->create(['found_item_id' => $item->item_id]);
+    Dispute::factory()->create(['claim_id' => $claim->claim_id, 'reported_by' => $user->user_id, 'status' => 'open']);
+
+    $this->actingAs($user)
+        ->get(route('profile.show'))
+        ->assertOk()
+        ->assertSee('Banding')
+        ->assertSee('1 terbuka')
+        ->assertDontSee('Serah Terima')
+        ->assertSee(route('laporan.saya'), false)
+        ->assertSee(route('klaim.saya'), false);
+});
