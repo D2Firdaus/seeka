@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="mt-6">
-                    <p class="mb-2 text-label text-ink">Foto Barang</p>
+                    <p class="mb-2 text-label text-ink">Foto Barang<span class="text-primary">*</span></p>
                     <div
                         class="flex flex-wrap items-center gap-4 rounded-control border-[0.5px] border-line bg-white px-4 py-4">
                         <x-icons.add-photo class="h-5 w-5 text-primary" />
@@ -117,7 +117,7 @@
                 </label>
 
                 <div class="mt-8 grid grid-cols-1 min-[380px]:grid-cols-2 gap-4">
-                    <a href="{{ route('lapor.kehilangan') }}"
+                    <a href="{{ route('home') }}"
                         class="flex items-center justify-center rounded-control border-[0.5px] border-line px-5 py-4 text-center text-label text-ink transition hover:border-black/40">
                         Batal
                     </a>

@@ -5,13 +5,9 @@
 @section('content')
     <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-8 sm:px-8">
         <header class="mb-8">
-            <h1 class="text-display font-display">
+            <h1 class="text-display font-display mb-[1.15em]">
                 Ajukan Penemuan
             </h1>
-
-            <p class="mt-3 text-title font-display font-normal text-ink-soft">
-                Laporkan barang temuan yang cocok dengan laporan kehilangan ini
-            </p>
         </header>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,42rem)_1fr] lg:items-start lg:gap-12">

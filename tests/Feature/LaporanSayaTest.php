@@ -53,7 +53,7 @@ test('the index page only shows the authenticated user reports', function () {
         ->assertDontSee('Laptop Milik Orang Lain');
 });
 
-test('the index page includes closed reports and does not show edit or delete actions', function () {
+test('the index page includes closed reports and does not show edit or close actions', function () {
     $user = User::factory()->create();
     Item::factory()->create(['user_id' => $user->user_id, 'title' => 'Dompet Tertutup', 'status' => 'closed']);
 
@@ -64,10 +64,10 @@ test('the index page includes closed reports and does not show edit or delete ac
         ->assertSee('Ditutup')
         ->assertDontSee('title="Tutup Laporan"', false)
         ->assertDontSee('aria-label="Edit Laporan"', false)
-        ->assertDontSee('aria-label="Hapus Laporan"', false);
+        ->assertDontSee('aria-label="Tutup Laporan"', false);
 });
 
-test('open reports show direct edit, close and delete action buttons', function () {
+test('open reports show direct edit and close action buttons without delete button', function () {
     $user = User::factory()->create();
     $item = Item::factory()->create(['user_id' => $user->user_id, 'title' => 'Kunci Motor', 'status' => 'open']);
 
@@ -77,10 +77,11 @@ test('open reports show direct edit, close and delete action buttons', function 
         ->assertSee('Kunci Motor')
         ->assertSee(route('laporan.edit', $item))
         ->assertSee(route('laporan.close', $item))
-        ->assertSee(route('laporan.destroy', $item))
+        ->assertDontSee('action="'.route('laporan.destroy', $item).'"', false)
         ->assertSee('title="Tutup Laporan"', false)
         ->assertSee('aria-label="Edit Laporan"', false)
-        ->assertSee('aria-label="Hapus Laporan"', false);
+        ->assertSee('aria-label="Tutup Laporan"', false)
+        ->assertDontSee('aria-label="Hapus Laporan"', false);
 });
 
 test('the owner can close an open report', function () {
@@ -346,7 +347,31 @@ test('the owner can replace photos on an open report', function () {
         ->assertSessionHasNoErrors();
 
     $this->assertDatabaseMissing('item_images', ['image_id' => $oldImage->image_id]);
+    Storage::disk('public')->assertMissing('items/old.png');
     $this->assertCount(1, $item->images()->get());
+});
+
+test('removing all existing photos without a replacement is rejected on update', function () {
+    Storage::fake('public');
+
+    $user = User::factory()->create();
+    $item = Item::factory()->create(['user_id' => $user->user_id, 'type' => 'lost', 'status' => 'open']);
+    $oldImage = $item->images()->create(['path' => 'items/old.png', 'sort_order' => 0]);
+
+    $this->actingAs($user)
+        ->from(route('laporan.edit', $item))
+        ->put(route('laporan.update', $item), [
+            'title' => $item->title,
+            'category_id' => $item->category_id,
+            'location_id' => $item->location_id,
+            'date_event' => now()->toDateString(),
+            'description' => $item->description,
+            'remove_images' => [$oldImage->image_id],
+        ])
+        ->assertRedirect(route('laporan.edit', $item))
+        ->assertSessionHasErrors('photos');
+
+    $this->assertDatabaseHas('item_images', ['image_id' => $oldImage->image_id]);
 });
 
 test('the photo total cannot exceed three on update', function () {
@@ -411,4 +436,31 @@ test('the navbar on my reports page has no sub-navbar tabs', function () {
         ->not->toContain('Semua Laporan')
         ->not->toContain('Pencarian')
         ->not->toContain('Kategori Laporan');
+});
+
+test('the index page renders table headers, type filter checkboxes, and detail modal', function () {
+    $user = User::factory()->create();
+    Item::factory()->create([
+        'user_id' => $user->user_id,
+        'type' => 'lost',
+        'title' => 'Dompet Kulit',
+        'description' => 'Dompet kulit coklat berisi kartu.',
+        'status' => 'closed',
+    ]);
+    Item::factory()->create([
+        'user_id' => $user->user_id,
+        'type' => 'found',
+        'title' => 'Payung Lipat',
+        'status' => 'open',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('laporan.saya', ['type' => ['lost']]))
+        ->assertOk()
+        ->assertSee('<table', false)
+        ->assertSee('<thead', false)
+        ->assertSee('name="type[]"', false)
+        ->assertSee('Dompet Kulit')
+        ->assertSee('Dompet kulit coklat berisi kartu.')
+        ->assertDontSee('Payung Lipat');
 });

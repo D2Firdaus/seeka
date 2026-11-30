@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class LaporanController extends Controller
@@ -109,6 +110,12 @@ class LaporanController extends Controller
         $keptImages = $item->images()->whereNotIn('image_id', $removeIds)->count();
         $newPhotos = $request->file('photos', []);
 
+        if ($item->images()->exists() && $keptImages + count($newPhotos) < 1) {
+            return back()
+                ->withInput()
+                ->withErrors(['photos' => 'Minimal 1 foto harus dipertahankan.']);
+        }
+
         if ($keptImages + count($newPhotos) > 3) {
             return back()
                 ->withInput()
@@ -127,6 +134,12 @@ class LaporanController extends Controller
             ]);
 
             if ($removeIds !== []) {
+                $imagesToDelete = $item->images()->whereIn('image_id', $removeIds)->get();
+
+                foreach ($imagesToDelete as $image) {
+                    Storage::disk('public')->delete($image->path);
+                }
+
                 $item->images()->whereIn('image_id', $removeIds)->delete();
             }
 

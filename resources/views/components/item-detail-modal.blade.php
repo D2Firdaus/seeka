@@ -153,7 +153,7 @@
                         <div class="sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-5">
                             <p class="mb-3 text-body-sm text-muted sm:mb-0">
                                 @if ($canManage)
-                                    Ubah atau hapus laporan ini selama masih berstatus terbuka.
+                                    Ubah atau tutup laporan ini selama masih berstatus terbuka.
                                 @else
                                     Laporan ini sudah tidak berstatus terbuka sehingga tidak dapat diubah.
                                 @endif
@@ -164,14 +164,14 @@
                                         class="block flex-1 rounded-control border-[0.5px] border-primary bg-transparent px-5 py-3 text-center text-label text-primary transition hover:bg-primary/10 sm:px-8">
                                         Edit
                                     </a>
-                                    <form method="POST" action="{{ route('laporan.destroy', $item) }}"
-                                        data-confirm-delete
+                                    <form method="POST" action="{{ route('laporan.close', $item) }}"
+                                        onsubmit="return confirm('Tutup laporan ini? Laporan tidak akan muncul di pencarian publik lagi.')"
                                         class="flex-1">
                                         @csrf
-                                        @method('DELETE')
+                                        @method('PATCH')
                                         <button type="submit"
                                             class="block w-full rounded-control border-[0.5px] border-line bg-white px-5 py-3 text-center text-label text-ink transition hover:border-black/40 sm:px-8">
-                                            Hapus
+                                            Tutup
                                         </button>
                                     </form>
                                 @else
