@@ -69,7 +69,7 @@
 
                     <h2 class="item-card-title line-clamp-2 text-subtitle font-display text-balance">
                         @if ($totalWords > 1)
-                            {{ $firstLine }}<br>{!! $secondLine !!}
+                            {{ $firstLine }}<br>{{ $secondLine }}
                         @else
                             {{ $firstLine }}
                         @endif

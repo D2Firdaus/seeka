@@ -26,7 +26,7 @@ class ClaimController extends Controller
         $perPage = in_array($requestedPerPage, [9, 18, 36], true) ? $requestedPerPage : 9;
 
         $claims = Claim::query()
-            ->with(['foundItem.category', 'foundItem.location', 'foundItem.images', 'lostItem', 'handover', 'disputes'])
+            ->with(['foundItem.category', 'foundItem.location', 'foundItem.images', 'lostItem', 'disputes'])
             ->where('claimant_id', $request->user()->user_id)
             ->when($request->filled('q'), fn ($query) => $query->whereHas('foundItem', fn ($itemQuery) => $itemQuery->where('title', 'like', '%'.$request->string('q').'%')))
             ->when($statuses !== [], fn ($query) => $query->whereIn('status', $statuses))

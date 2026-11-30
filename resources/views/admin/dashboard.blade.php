@@ -9,7 +9,7 @@
         ['label' => 'Laporan Penemuan', 'value' => $stats['found']],
         ['label' => 'Klaim Menunggu', 'value' => $stats['claims_pending']],
         ['label' => 'Banding Terbuka', 'value' => $stats['disputes_open']],
-        ['label' => 'Serah Terima', 'value' => $stats['handovers']],
+        ['label' => 'Klaim Disetujui', 'value' => $stats['claims_approved']],
     ];
 
     $badgeClass = 'inline-flex shrink-0 items-center rounded-control border-[0.5px] px-2.5 py-0.5 text-caption font-semibold';
@@ -19,7 +19,6 @@
         'found' => ['label' => 'Penemuan', 'class' => 'bg-found border-found text-surface'],
         'claim' => ['label' => 'Klaim', 'class' => 'bg-claimed border-claimed text-surface'],
         'dispute' => ['label' => 'Banding', 'class' => 'bg-open border-open text-surface'],
-        'handover' => ['label' => 'Serah Terima', 'class' => 'bg-returned border-returned text-surface'],
     ];
 
     $statusRows = [
@@ -55,7 +54,7 @@
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-title font-display">Klaim Menunggu</h2>
 
-                    <a href="#" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
+                    <a href="{{ route('admin.verifikasi.klaim') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                 </div>
 
                 <ul class="mt-4 divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">
@@ -83,7 +82,7 @@
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-title font-display">Banding Terbuka</h2>
 
-                    <a href="#" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
+                    <a href="{{ route('admin.verifikasi.banding') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                 </div>
 
                 <ul class="mt-4 divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">

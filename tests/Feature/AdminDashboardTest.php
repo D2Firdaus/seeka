@@ -2,7 +2,6 @@
 
 use App\Models\Claim;
 use App\Models\Dispute;
-use App\Models\Handover;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +30,7 @@ test('admin can view the dashboard sections', function () {
         ->assertSee('Laporan Penemuan')
         ->assertSee('Klaim Menunggu')
         ->assertSee('Banding Terbuka')
-        ->assertSee('Serah Terima')
+        ->assertSee('Klaim Disetujui')
         ->assertSee('Aktivitas Terbaru')
         ->assertSee('Tren Laporan')
         ->assertSee('Laporan per Bulan')
@@ -68,10 +67,9 @@ test('dashboard stats and pending lists reflect the database', function () {
         'status' => 'open',
     ]);
 
-    Handover::factory()->create([
-        'claim_id' => $pendingClaim->claim_id,
-        'handed_by' => $admin->user_id,
-        'received_by' => $claimant->user_id,
+    $approvedClaim = Claim::factory()->approved($admin)->create([
+        'found_item_id' => $foundItem->item_id,
+        'claimant_id' => $claimant->user_id,
     ]);
 
     $this->actingAs($admin)
@@ -81,8 +79,8 @@ test('dashboard stats and pending lists reflect the database', function () {
             && $stats['lost'] === 1
             && $stats['found'] === 1
             && $stats['claims_pending'] === 1
-            && $stats['disputes_open'] === 1
-            && $stats['handovers'] === 1)
+            && $stats['claims_approved'] === 1
+            && $stats['disputes_open'] === 1)
         ->assertViewHas('pendingClaims', fn ($claims) => $claims->pluck('claim_id')->all() === [$pendingClaim->claim_id])
         ->assertViewHas('openDisputes', fn ($disputes) => $disputes->pluck('dispute_id')->all() === [$openDispute->dispute_id])
         ->assertSee('Tas Ransel Eiger')

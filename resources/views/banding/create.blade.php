@@ -5,7 +5,7 @@
 @section('content')
     <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-8 sm:px-8">
         <header class="mb-8">
-            <h1 class="text-display font-display">
+            <h1 class="text-display font-display mb-[1.15em]">
                 Ajukan Banding
             </h1>
         </header>

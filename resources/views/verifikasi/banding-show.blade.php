@@ -7,15 +7,10 @@
 @endphp
 
 @section('content')
-    <main class="mx-auto w-full max-w-5xl flex-1 px-5 pb-16 pt-6 sm:px-8">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-6 sm:px-8">
         <h1 class="text-display font-display mb-[1.15em]">Verifikasi Laporan</h1>
 
         <x-verifikasi-tabs active="banding" />
-
-        <a href="{{ route('admin.verifikasi.banding') }}"
-            class="text-caption font-semibold text-primary transition hover:underline">
-            &larr; Kembali ke Antrean Banding
-        </a>
 
         @if ($errors->any())
             <x-alert type="error" class="mt-6">{{ $errors->first() }}</x-alert>
@@ -50,7 +45,11 @@
 
             <div class="mt-4 rounded-control border-[0.5px] border-primary/40 bg-primary/5 p-4">
                 <p class="text-label text-primary">Ciri Khusus Barang (Rahasia)</p>
-                <p class="mt-1 text-body-sm text-ink">{{ $dispute->claim->foundItem->hidden_detail }}</p>
+                <p class="mt-1 text-body-sm text-ink">{{ $dispute->claim->foundItem->hidden_detail ?: 'Tidak ada ciri khusus tercatat.' }}</p>
+                @if (filled($dispute->claim->foundItem->storage_location))
+                    <p class="mt-3 text-label text-primary">Lokasi Penyimpanan Saat Ini</p>
+                    <p class="mt-1 text-body-sm text-ink">{{ $dispute->claim->foundItem->storage_location }}</p>
+                @endif
             </div>
         </section>
 

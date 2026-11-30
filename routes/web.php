@@ -94,17 +94,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/metadata/lokasi/{location}/edit', [MetadataController::class, 'lokasiEdit'])->name('admin.metadata.lokasi.edit');
         Route::put('/admin/metadata/lokasi/{location}', [MetadataController::class, 'lokasiUpdate'])->name('admin.metadata.lokasi.update');
         Route::delete('/admin/metadata/lokasi/{location}', [MetadataController::class, 'lokasiDestroy'])->name('admin.metadata.lokasi.destroy');
-    });
 
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/verifikasi/klaim', [VerifikasiController::class, 'klaim'])->name('verifikasi.klaim');
-        Route::get('/verifikasi/klaim/{claim}', [VerifikasiController::class, 'showKlaim'])->name('verifikasi.klaim.show');
-        Route::patch('/verifikasi/klaim/{claim}/setujui', [VerifikasiController::class, 'setujuiKlaim'])->name('verifikasi.klaim.setujui');
-        Route::patch('/verifikasi/klaim/{claim}/tolak', [VerifikasiController::class, 'tolakKlaim'])->name('verifikasi.klaim.tolak');
+        Route::prefix('admin')->name('admin.')->group(function () {
+            Route::get('/verifikasi/klaim', [VerifikasiController::class, 'klaim'])->name('verifikasi.klaim');
+            Route::get('/verifikasi/klaim/{claim}', [VerifikasiController::class, 'showKlaim'])->name('verifikasi.klaim.show');
+            Route::patch('/verifikasi/klaim/{claim}/setujui', [VerifikasiController::class, 'setujuiKlaim'])->name('verifikasi.klaim.setujui');
+            Route::patch('/verifikasi/klaim/{claim}/tolak', [VerifikasiController::class, 'tolakKlaim'])->name('verifikasi.klaim.tolak');
 
-        Route::get('/verifikasi/banding', [VerifikasiController::class, 'banding'])->name('verifikasi.banding');
-        Route::get('/verifikasi/banding/{dispute}', [VerifikasiController::class, 'showBanding'])->name('verifikasi.banding.show');
-        Route::patch('/verifikasi/banding/{dispute}/terima', [VerifikasiController::class, 'terimaBanding'])->name('verifikasi.banding.terima');
-        Route::patch('/verifikasi/banding/{dispute}/tolak', [VerifikasiController::class, 'tolakBanding'])->name('verifikasi.banding.tolak');
+            Route::get('/verifikasi/banding', [VerifikasiController::class, 'banding'])->name('verifikasi.banding');
+            Route::get('/verifikasi/banding/{dispute}', [VerifikasiController::class, 'showBanding'])->name('verifikasi.banding.show');
+            Route::patch('/verifikasi/banding/{dispute}/terima', [VerifikasiController::class, 'terimaBanding'])->name('verifikasi.banding.terima');
+            Route::patch('/verifikasi/banding/{dispute}/tolak', [VerifikasiController::class, 'tolakBanding'])->name('verifikasi.banding.tolak');
+        });
     });
 });

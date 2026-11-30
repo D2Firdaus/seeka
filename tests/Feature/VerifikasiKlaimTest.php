@@ -91,6 +91,7 @@ test('the claim detail page shows the hidden detail alongside the claim proof', 
         'type' => 'found',
         'title' => 'Tas Ransel Biru',
         'hidden_detail' => 'Ada stiker robot di saku dalam.',
+        'storage_location' => 'Pos Satpam Gedung A',
     ]);
     $claim = Claim::factory()->create([
         'found_item_id' => $item->item_id,
@@ -103,6 +104,7 @@ test('the claim detail page shows the hidden detail alongside the claim proof', 
         ->assertOk()
         ->assertSee('Tas Ransel Biru')
         ->assertSee('Ada stiker robot di saku dalam.')
+        ->assertSee('Pos Satpam Gedung A')
         ->assertSee('Isi tas berisi buku catatan dan charger.')
         ->assertSee('Budi Santoso')
         ->assertSee('Keputusan Verifikasi');

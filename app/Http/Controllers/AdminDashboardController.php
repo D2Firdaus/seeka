@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Claim;
 use App\Models\Dispute;
-use App\Models\Handover;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -24,8 +23,8 @@ class AdminDashboardController extends Controller
                 'lost' => Item::where('type', 'lost')->count(),
                 'found' => Item::where('type', 'found')->count(),
                 'claims_pending' => Claim::where('status', 'pending')->count(),
+                'claims_approved' => Claim::where('status', 'approved')->count(),
                 'disputes_open' => Dispute::where('status', 'open')->count(),
-                'handovers' => Handover::count(),
             ],
             'pendingClaims' => Claim::query()
                 ->with(['foundItem', 'claimant'])
@@ -50,7 +49,7 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Gabungkan entitas terbaru dari laporan, klaim, banding, dan serah terima.
+     * Gabungkan entitas terbaru dari laporan, klaim, dan banding.
      *
      * @return Collection<int, array{type: string, title: string, subtitle: string, at: Carbon}>
      */
@@ -80,15 +79,7 @@ class AdminDashboardController extends Controller
                 'at' => $dispute->created_at,
             ]);
 
-        $handovers = Handover::with(['claim.foundItem', 'handedBy', 'receivedBy'])->latest()->limit(5)->get()
-            ->map(fn (Handover $handover) => [
-                'type' => 'handover',
-                'title' => $handover->claim?->foundItem?->title ?? 'Barang temuan',
-                'subtitle' => 'Serah terima dari '.($handover->handedBy?->name ?? 'Pengguna').' ke '.($handover->receivedBy?->name ?? 'Pengguna'),
-                'at' => $handover->created_at,
-            ]);
-
-        return $items->concat($claims)->concat($disputes)->concat($handovers)
+        return $items->concat($claims)->concat($disputes)
             ->sortByDesc(fn (array $activity) => $activity['at']->timestamp)
             ->take(8)
             ->values();

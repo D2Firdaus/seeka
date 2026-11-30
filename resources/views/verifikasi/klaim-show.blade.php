@@ -45,7 +45,11 @@
 
             <div class="mt-4 rounded-control border-[0.5px] border-primary/40 bg-primary/5 p-4">
                 <p class="text-label text-primary">Ciri Khusus Barang (Rahasia)</p>
-                <p class="mt-1 text-body-sm text-ink">{{ $claim->foundItem->hidden_detail }}</p>
+                <p class="mt-1 text-body-sm text-ink">{{ $claim->foundItem->hidden_detail ?: 'Tidak ada ciri khusus tercatat.' }}</p>
+                @if (filled($claim->foundItem->storage_location))
+                    <p class="mt-3 text-label text-primary">Lokasi Penyimpanan Saat Ini</p>
+                    <p class="mt-1 text-body-sm text-ink">{{ $claim->foundItem->storage_location }}</p>
+                @endif
                 <p class="mt-2 text-caption text-muted">
                     Cocokkan ciri khusus ini dengan bukti kepemilikan dari pemohon klaim sebelum mengambil keputusan.
                 </p>
