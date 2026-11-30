@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Claim;
 use App\Models\Item;
+use App\Models\Location;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -134,7 +136,63 @@ test('processed claims show no actions on the index', function () {
         ->get(route('klaim.saya'))
         ->assertOk()
         ->assertDontSee('aria-label="Ubah Klaim"', false)
-        ->assertDontSee('aria-label="Tarik Klaim"', false);
+        ->assertDontSee('aria-label="Tarik Klaim"', false)
+        ->assertSee('Detail');
+});
+
+test('the index page shows table headers matching laporan saya', function () {
+    $user = User::factory()->create();
+    Claim::factory()->create(['claimant_id' => $user->user_id]);
+
+    $this->actingAs($user)
+        ->get(route('klaim.saya'))
+        ->assertOk()
+        ->assertSee('Barang')
+        ->assertSee('Kategori')
+        ->assertSee('Lokasi')
+        ->assertSee('Tanggal Klaim')
+        ->assertSee('Tipe')
+        ->assertSee('Penemuan')
+        ->assertSee('Status')
+        ->assertSee('Aksi');
+});
+
+test('the index page filters by category and location', function () {
+    $user = User::factory()->create();
+
+    $categoryA = Category::factory()->create(['name' => 'Elektronik']);
+    $categoryB = Category::factory()->create(['name' => 'Dokumen']);
+
+    $locationA = Location::factory()->create(['name' => 'Gedung Rektorat']);
+    $locationB = Location::factory()->create(['name' => 'Perpustakaan']);
+
+    $itemA = Item::factory()->create([
+        'type' => 'found',
+        'title' => 'HP Samsung',
+        'category_id' => $categoryA->category_id,
+        'location_id' => $locationA->location_id,
+    ]);
+    $itemB = Item::factory()->create([
+        'type' => 'found',
+        'title' => 'KTP Asli',
+        'category_id' => $categoryB->category_id,
+        'location_id' => $locationB->location_id,
+    ]);
+
+    Claim::factory()->create(['found_item_id' => $itemA->item_id, 'claimant_id' => $user->user_id]);
+    Claim::factory()->create(['found_item_id' => $itemB->item_id, 'claimant_id' => $user->user_id]);
+
+    $this->actingAs($user)
+        ->get(route('klaim.saya', ['category' => $categoryA->category_id]))
+        ->assertOk()
+        ->assertSee('HP Samsung')
+        ->assertDontSee('KTP Asli');
+
+    $this->actingAs($user)
+        ->get(route('klaim.saya', ['location' => $locationB->location_id]))
+        ->assertOk()
+        ->assertSee('KTP Asli')
+        ->assertDontSee('HP Samsung');
 });
 
 test('the claimant can view the edit form for a pending claim', function () {

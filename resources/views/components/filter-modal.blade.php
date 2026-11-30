@@ -1,4 +1,4 @@
-@props(['categories', 'locations', 'showType' => true, 'includeClosed' => false])
+@props(['categories', 'locations', 'showType' => true, 'includeClosed' => false, 'statusOptions' => null])
 
 @php
     $typeValues = array_filter((array) request('type'));
@@ -112,12 +112,18 @@
             <div class="relative mt-3">
                 <select name="status"
                     class="w-full appearance-none rounded-control border-[0.5px] border-line bg-surface py-2.5 pl-3 pr-10 text-body outline-none transition hover:border-black/40 has-[option[value='']:checked]:text-black/40 focus:border-primary">
-                    <option value="" class="text-ink">Semua Status</option>
-                    <option value="open" class="text-ink" @selected(request('status') == 'open')>Terbuka</option>
-                    <option value="claimed" class="text-ink" @selected(request('status') == 'claimed')>Diklaim</option>
-                    <option value="returned" class="text-ink" @selected(request('status') == 'returned')>Dikembalikan</option>
-                    @if ($includeClosed)
-                        <option value="closed" class="text-ink" @selected(request('status') == 'closed')>Ditutup</option>
+                    @if ($statusOptions)
+                        @foreach ($statusOptions as $value => $label)
+                            <option value="{{ $value }}" class="text-ink" @selected(request('status') === (string) $value)>{{ $label }}</option>
+                        @endforeach
+                    @else
+                        <option value="" class="text-ink">Semua Status</option>
+                        <option value="open" class="text-ink" @selected(request('status') == 'open')>Terbuka</option>
+                        <option value="claimed" class="text-ink" @selected(request('status') == 'claimed')>Diklaim</option>
+                        <option value="returned" class="text-ink" @selected(request('status') == 'returned')>Dikembalikan</option>
+                        @if ($includeClosed)
+                            <option value="closed" class="text-ink" @selected(request('status') == 'closed')>Ditutup</option>
+                        @endif
                     @endif
                 </select>
                 <x-icons.chevron-right

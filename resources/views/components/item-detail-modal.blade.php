@@ -140,6 +140,8 @@
                         </p>
                     </div>
                 </div>
+
+                {{ $slot }}
             </div>
         </div>
 

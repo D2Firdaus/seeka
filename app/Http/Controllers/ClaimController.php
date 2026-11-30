@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Category;
 use App\Models\Claim;
 use App\Models\Item;
+use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,7 @@ class ClaimController extends Controller
      */
     public function index(Request $request): View
     {
+        $types = array_values(array_intersect((array) $request->input('type'), ['lost', 'found']));
         $statuses = array_values(array_intersect((array) $request->input('status'), ['pending', 'approved', 'rejected']));
 
         $requestedPerPage = $request->integer('per_page', 9);
@@ -29,6 +32,12 @@ class ClaimController extends Controller
             ->with(['foundItem.category', 'foundItem.location', 'foundItem.images', 'lostItem', 'disputes'])
             ->where('claimant_id', $request->user()->user_id)
             ->when($request->filled('q'), fn ($query) => $query->whereHas('foundItem', fn ($itemQuery) => $itemQuery->where('title', 'like', '%'.$request->string('q').'%')))
+            ->when($request->filled('category'), fn ($query) => $query->whereHas('foundItem', fn ($itemQuery) => $itemQuery->where('category_id', $request->integer('category'))))
+            ->when($request->filled('location'), fn ($query) => $query->whereHas('foundItem', fn ($itemQuery) => $itemQuery->where('location_id', $request->integer('location'))))
+            ->when($request->filled('date_from') && $request->filled('date_to'), fn ($query) => $query->whereDate('created_at', '>=', $request->date('date_from'))->whereDate('created_at', '<=', $request->date('date_to')))
+            ->when($request->filled('date_from') && ! $request->filled('date_to'), fn ($query) => $query->whereDate('created_at', '>=', $request->date('date_from')))
+            ->when(! $request->filled('date_from') && $request->filled('date_to'), fn ($query) => $query->whereDate('created_at', '<=', $request->date('date_to')))
+            ->when($types !== [], fn ($query) => $query->whereHas('foundItem', fn ($itemQuery) => $itemQuery->whereIn('type', $types)))
             ->when($statuses !== [], fn ($query) => $query->whereIn('status', $statuses))
             ->latest()
             ->paginate($perPage)
@@ -36,6 +45,8 @@ class ClaimController extends Controller
 
         return view('klaim.index', [
             'claims' => $claims,
+            'categories' => Category::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
         ]);
     }
 
