@@ -114,3 +114,18 @@ test('google callback refuses a soft deleted account', function () {
 
     expect(auth()->check())->toBeFalse();
 });
+
+test('google callback derives nim_nip from numeric email local part', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-uid-7',
+        'name' => 'Dede Firdaus',
+        'email' => '2110512001@student.unsika.ac.id',
+    ]));
+
+    $this->get(route('google.callback'))->assertRedirect(route('home'));
+
+    $this->assertDatabaseHas('users', [
+        'email' => '2110512001@student.unsika.ac.id',
+        'nim_nip' => '2110512001',
+    ]);
+});

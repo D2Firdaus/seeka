@@ -29,13 +29,7 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
 
-            // Just uncomment one of this line
-
-            // Production
-            // 'email' => ['required', 'email', 'max:255', 'regex:/@([\\w-]+\\.)*\\bunsika\.ac\.id$/i'],
-
-            // Development Testing
-            'email' => ['required', 'email', 'max:255', ''],
+            'email' => ['required', 'email', 'max:255', 'regex:/@([a-z0-9-]+\.)*unsika\.ac\.id$/i'],
 
             'password' => ['required', 'min:8', 'confirmed'],
             'terms' => ['accepted'],

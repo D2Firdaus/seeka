@@ -117,6 +117,7 @@ class AuthenticatedSessionController extends Controller
             'name' => $googleUser->getName() ?: 'Pengguna',
             'email' => $googleUser->getEmail(),
             'google_id' => $googleUser->getId(),
+            'nim_nip' => User::nimNipFromEmail($googleUser->getEmail()),
             'password' => Str::random(32),
         ]);
 

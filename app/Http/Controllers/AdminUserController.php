@@ -52,7 +52,7 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'nim_nip' => ['nullable', 'string', 'max:30', 'regex:/^[0-9]{6,30}$/', Rule::unique('users', 'nim_nip')],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s-]{6,20}$/'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^(?=.*\d)[0-9+\s-]{6,20}$/'],
             'role' => ['required', Rule::in(['admin', 'user'])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
@@ -106,7 +106,7 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'nim_nip' => ['nullable', 'string', 'max:30', 'regex:/^[0-9]{6,30}$/', Rule::unique('users', 'nim_nip')->ignore($user)],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s-]{6,20}$/'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^(?=.*\d)[0-9+\s-]{6,20}$/'],
             'role' => ['required', Rule::in(['admin', 'user'])],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
