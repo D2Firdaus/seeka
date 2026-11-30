@@ -5,6 +5,45 @@ import './item-detail-gallery.js';
 
 
 // ==========================================================================
+// Scrollbar gutter width (used by full-height fixed overlays)
+// ==========================================================================
+
+/**
+ * Measure the space reserved for the page scrollbar and expose it as a CSS
+ * variable. Fixed panels that sit flush against the right edge use it to cover
+ * the gutter without releasing `scrollbar-gutter: stable` (which would shift
+ * the page behind them).
+ */
+function syncScrollbarGutterWidth() {
+    const probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;top:0;right:0;width:1px;height:1px;visibility:hidden;pointer-events:none;';
+    document.body.appendChild(probe);
+
+    const gutterWidth = Math.max(0, window.innerWidth - probe.getBoundingClientRect().right);
+
+    probe.remove();
+
+    document.documentElement.style.setProperty('--scrollbar-gutter-width', `${gutterWidth}px`);
+}
+
+syncScrollbarGutterWidth();
+window.addEventListener('resize', syncScrollbarGutterWidth);
+
+// Lock the page scroll while the filter drawer is open (class instead of :has()
+// so the style recalculation does not interrupt the opening animation).
+document.addEventListener('change', (event) => {
+    const toggle = event.target;
+
+    if (!(toggle instanceof HTMLInputElement) || toggle.id !== 'filter-modal-toggle') {
+        return;
+    }
+
+    document.documentElement.classList.toggle('filter-open', toggle.checked);
+});
+
+
+// ==========================================================================
 // Animated Dropdown Menu (Primer-style appear/exit + spam-proof + click-outside)
 // ==========================================================================
 
