@@ -17,10 +17,14 @@
 
         <x-verifikasi-tabs active="klaim" />
 
+        @if ($errors->any())
+            <x-alert type="error" class="mb-5">{{ $errors->first() }}</x-alert>
+        @endif
+
         {{-- Form Pencarian & Filter --}}
         <form method="GET" action="{{ route('admin.verifikasi.klaim') }}" class="mb-5">
             <div class="flex flex-wrap items-stretch gap-3">
-                <div class="flex h-11 min-w-0 flex-1 items-stretch lg:h-[3.125rem]">
+                <div class="flex h-11 min-w-[12rem] flex-1 items-stretch lg:h-[3.125rem]">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul barang..."
                         class="w-full min-w-0 rounded-l-control border-[0.5px] border-r-0 border-line bg-white px-3.5 py-3 text-body outline-none transition hover:border-black/40 focus:border-primary" />
 
@@ -33,7 +37,7 @@
 
                 <div class="relative flex h-11 shrink-0 items-stretch lg:h-[3.125rem]">
                     <select name="status" onchange="this.form.submit()"
-                        class="h-full appearance-none rounded-control bg-primary py-2.5 pl-4 pr-10 text-label text-white transition hover:bg-primary/90">
+                        class="h-full cursor-pointer appearance-none rounded-control bg-primary py-2.5 pl-4 pr-10 text-label text-white transition hover:bg-primary/90">
                         @foreach ($statusOptions as $value => $label)
                             <option value="{{ $value }}" class="bg-white text-ink" @selected(request('status', 'pending') == $value)>
                                 {{ $label }}</option>
@@ -59,66 +63,192 @@
             @endif
         </div>
 
-        {{-- List Klaim --}}
-        <ul class="divide-y divide-black/10 rounded-control border-[0.5px] border-line bg-white">
-            @forelse ($claims as $claim)
-                <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 transition hover:bg-black/[0.015]">
-                    {{-- Info Barang & Pemohon Klaim --}}
-                    <div class="flex min-w-0 items-center gap-4">
-                        <div class="size-12 shrink-0 overflow-hidden rounded-control bg-black/5">
-                            @if ($claim->foundItem->images->isNotEmpty())
-                                <img src="{{ asset('storage/' . $claim->foundItem->images->first()->path) }}"
-                                    alt="{{ $claim->foundItem->title }}" class="h-full w-full object-cover" />
-                            @else
-                                <div class="flex h-full w-full items-center justify-center text-muted">
-                                    <x-icons.book class="h-5 w-5 opacity-40" />
+        {{-- Tabel Verifikasi Klaim --}}
+        <div class="overflow-x-auto rounded-control border-[0.5px] border-line bg-white">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-black/10 bg-black/[0.025]">
+                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Barang</th>
+                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Kategori</th>
+                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Pemohon</th>
+                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tanggal Klaim</th>
+                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Status</th>
+                        <th scope="col" class="px-4 py-3 text-right text-label text-ink-soft whitespace-nowrap">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-black/10">
+                    @forelse ($claims as $claim)
+                        <tr class="transition hover:bg-black/[0.015]">
+                            <td class="px-4 py-3.5">
+                                <a href="{{ route('admin.verifikasi.klaim.show', $claim) }}"
+                                    class="group flex min-w-[14rem] max-w-xs items-center gap-3.5">
+                                    <div class="size-11 shrink-0 overflow-hidden rounded-control bg-black/5">
+                                        @if ($claim->foundItem->images->isNotEmpty())
+                                            <img src="{{ asset('storage/' . $claim->foundItem->images->first()->path) }}"
+                                                alt="{{ $claim->foundItem->title }}" class="h-full w-full object-cover" />
+                                        @else
+                                            <div class="flex h-full w-full items-center justify-center text-muted">
+                                                <x-icons.book class="h-5 w-5 opacity-40" />
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <span class="truncate text-body font-semibold text-ink transition group-hover:text-primary">
+                                        {{ $claim->foundItem->title }}
+                                    </span>
+                                </a>
+                            </td>
+
+                            <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                {{ $claim->foundItem->category->name }}
+                            </td>
+
+                            <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                <span class="font-medium text-ink">{{ $claim->claimant->name }}</span>
+                            </td>
+
+                            <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                {{ $claim->created_at->locale('id')->translatedFormat('j M Y') }}
+                            </td>
+
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <span @class([
+                                    'inline-flex items-center rounded-control border-[0.5px] px-2.5 py-0.5 text-caption font-semibold',
+                                    'bg-open border-open text-surface' => $claim->status === 'pending',
+                                    'bg-returned border-returned text-surface' => $claim->status === 'approved',
+                                    'bg-primary border-primary text-surface' => $claim->status === 'rejected',
+                                ])>
+                                    {{ match ($claim->status) {
+                                        'approved' => 'Disetujui',
+                                        'rejected' => 'Ditolak',
+                                        default => 'Menunggu',
+                                    } }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('admin.verifikasi.klaim.show', $claim) }}"
+                                        class="flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition hover:bg-black/5 hover:text-primary"
+                                        title="{{ $claim->status === 'pending' ? 'Periksa Klaim' : 'Lihat Detail Klaim' }}"
+                                        aria-label="{{ $claim->status === 'pending' ? 'Periksa Klaim' : 'Lihat Detail Klaim' }}">
+                                        <x-icons.search class="h-5 w-5" />
+                                    </a>
+
+                                    @if ($claim->status === 'pending')
+                                        @if ($claim->claimant_id !== auth()->id())
+                                            <form method="POST" action="{{ route('admin.verifikasi.klaim.setujui', $claim) }}"
+                                                onsubmit="return confirm('Setujui klaim ini? Barang akan dikunci untuk klaim yang disetujui.')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition hover:bg-returned/10 hover:text-returned"
+                                                    title="Setujui Klaim"
+                                                    aria-label="Setujui Klaim">
+                                                    <x-icons.check class="h-5 w-5" />
+                                                </button>
+                                            </form>
+
+                                            <label for="tolak-toggle-{{ $claim->claim_id }}"
+                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-ink-soft transition hover:bg-primary/5 hover:text-primary"
+                                                title="Tolak Klaim"
+                                                aria-label="Tolak Klaim">
+                                                <x-icons.trash class="h-5 w-5" />
+                                            </label>
+                                        @else
+                                            <button type="button" disabled
+                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                                title="Anda tidak dapat memverifikasi klaim yang Anda ajukan sendiri"
+                                                aria-label="Tidak dapat menyetujui klaim sendiri">
+                                                <x-icons.check class="h-5 w-5" />
+                                            </button>
+
+                                            <button type="button" disabled
+                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                                title="Anda tidak dapat memverifikasi klaim yang Anda ajukan sendiri"
+                                                aria-label="Tidak dapat menolak klaim sendiri">
+                                                <x-icons.trash class="h-5 w-5" />
+                                            </button>
+                                        @endif
+                                    @else
+                                        <button type="button" disabled
+                                            class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                            title="Klaim yang sudah diproses tidak dapat diverifikasi kembali"
+                                            aria-label="Setujui klaim dinonaktifkan">
+                                            <x-icons.check class="h-5 w-5" />
+                                        </button>
+
+                                        <button type="button" disabled
+                                            class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                            title="Klaim yang sudah diproses tidak dapat diverifikasi kembali"
+                                            aria-label="Tolak klaim dinonaktifkan">
+                                            <x-icons.trash class="h-5 w-5" />
+                                        </button>
+                                    @endif
                                 </div>
-                            @endif
-                        </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="p-8 text-center text-body text-muted">
+                                @if (request()->hasAny(['q', 'status']))
+                                    Belum ada klaim yang cocok dengan filter yang dipilih.
+                                @else
+                                    Belum ada klaim yang masuk untuk diverifikasi.
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-body font-semibold text-ink">{{ $claim->foundItem->title }}</p>
-                            <p class="truncate text-body-sm text-muted">
-                                Diklaim {{ $claim->claimant->name }} ·
-                                {{ $claim->created_at->locale('id')->translatedFormat('j F Y') }}
+        @foreach ($claims as $claim)
+            @if ($claim->status === 'pending' && $claim->claimant_id !== auth()->id())
+                <div>
+                    <input type="checkbox" id="tolak-toggle-{{ $claim->claim_id }}" class="peer sr-only" />
+                    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] peer-checked:flex">
+                        <label for="tolak-toggle-{{ $claim->claim_id }}" class="absolute inset-0 cursor-pointer" aria-hidden="true"></label>
+                        <div class="relative z-10 w-full max-w-md rounded-control border-[0.5px] border-line bg-white p-6 shadow-2xl">
+                            <div class="flex items-center justify-between gap-3">
+                                <h2 class="text-title font-display text-ink">Tolak Klaim</h2>
+                                <label for="tolak-toggle-{{ $claim->claim_id }}"
+                                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-ink-soft transition hover:bg-black/5 hover:text-ink"
+                                    aria-label="Tutup">
+                                    <x-icons.close class="h-5 w-5" />
+                                </label>
+                            </div>
+                            <p class="mt-1 text-body-sm text-muted">
+                                Tolak klaim untuk <span class="font-semibold text-ink">{{ $claim->foundItem->title }}</span> dari {{ $claim->claimant->name }}.
                             </p>
+
+                            <form method="POST" action="{{ route('admin.verifikasi.klaim.tolak', $claim) }}" class="mt-4 grid gap-4">
+                                @csrf
+                                @method('PATCH')
+
+                                <div>
+                                    <label for="admin-note-{{ $claim->claim_id }}" class="block text-label text-ink-soft">Alasan Penolakan</label>
+                                    <textarea id="admin-note-{{ $claim->claim_id }}" name="admin_note" rows="3" required minlength="10"
+                                        placeholder="Tulis alasan penolakan minimal 10 karakter..."
+                                        class="mt-1.5 w-full resize-none rounded-control border-[0.5px] border-line bg-white px-3.5 py-3 text-body text-ink outline-none transition placeholder:text-faint hover:border-black/40 focus:border-primary"></textarea>
+                                </div>
+
+                                <div class="flex items-center justify-end gap-3">
+                                    <label for="tolak-toggle-{{ $claim->claim_id }}"
+                                        class="cursor-pointer rounded-control border-[0.5px] border-line px-4 py-2 text-label text-ink transition hover:border-black/40">
+                                        Batal
+                                    </label>
+                                    <button type="submit"
+                                        class="rounded-control bg-primary px-4 py-2 text-label text-white transition hover:bg-primary/90">
+                                        Tolak Klaim
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-
-                    {{-- Badges & Tombol Aksi --}}
-                    <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:justify-end">
-                        <span @class([
-                            'inline-flex items-center rounded-control border-[0.5px] px-2.5 py-0.5 text-caption font-semibold',
-                            'bg-open border-open text-surface' => $claim->status === 'pending',
-                            'bg-returned border-returned text-surface' => $claim->status === 'approved',
-                            'bg-primary border-primary text-surface' => $claim->status === 'rejected',
-                        ])>
-                            {{ match ($claim->status) {
-                                'approved' => 'Disetujui',
-                                'rejected' => 'Ditolak',
-                                default => 'Menunggu',
-                            } }}
-                        </span>
-
-                        <a href="{{ route('admin.verifikasi.klaim.show', $claim) }}"
-                            class="flex h-8 items-center justify-center gap-1.5 rounded-control border-[0.5px] border-line px-3 text-caption font-semibold text-primary transition hover:bg-primary/5"
-                            title="{{ $claim->status === 'pending' ? 'Periksa Klaim' : 'Lihat Detail Klaim' }}"
-                            aria-label="{{ $claim->status === 'pending' ? 'Periksa Klaim' : 'Lihat Detail Klaim' }}">
-                            {{ $claim->status === 'pending' ? 'Periksa' : 'Detail' }}
-                            <x-icons.chevron-right class="h-4 w-4" />
-                        </a>
-                    </div>
-                </li>
-            @empty
-                <li class="p-8 text-center text-body text-muted">
-                    @if (request()->hasAny(['q', 'status']))
-                        Belum ada klaim yang cocok dengan filter yang dipilih.
-                    @else
-                        Belum ada klaim yang masuk untuk diverifikasi.
-                    @endif
-                </li>
-            @endforelse
-        </ul>
+                </div>
+            @endif
+        @endforeach
 
         {{-- Pagination --}}
         @if ($claims->hasPages())

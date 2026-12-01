@@ -70,6 +70,15 @@ test('the dispute verification queue shows open disputes by default', function (
     $this->actingAs($admin)
         ->get(route('admin.verifikasi.banding'))
         ->assertOk()
+        ->assertSee('Barang')
+        ->assertSee('Kategori')
+        ->assertSee('Pengaju Banding')
+        ->assertSee('Tanggal Banding')
+        ->assertSee('Status')
+        ->assertSee('Aksi')
+        ->assertSee('aria-label="Periksa Banding"', false)
+        ->assertSee('aria-label="Terima Banding"', false)
+        ->assertSee('aria-label="Tolak Banding"', false)
         ->assertSee('Laptop Menunggu')
         ->assertDontSee('Laptop Selesai');
 });
