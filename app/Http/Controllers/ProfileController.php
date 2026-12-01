@@ -17,9 +17,9 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $user->load([
-            'items' => fn ($query) => $query->with(['category', 'images'])->latest('created_at')->limit(3),
-            'claims' => fn ($query) => $query->with('foundItem')->latest('created_at')->limit(3),
-            'disputesReported' => fn ($query) => $query->with('claim.foundItem')->latest('created_at')->limit(3),
+            'items' => fn ($query) => $query->with(['category', 'location', 'images'])->latest('created_at')->limit(3),
+            'claims' => fn ($query) => $query->with(['foundItem.category', 'foundItem.images'])->latest('created_at')->limit(3),
+            'disputesReported' => fn ($query) => $query->with(['claim.foundItem.category', 'claim.foundItem.images'])->latest('created_at')->limit(3),
         ]);
 
         $stats = [
