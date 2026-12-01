@@ -13,7 +13,6 @@
         'pengaturan' => '',
         'admin.dashboard' => '',
         'admin.users' => '',
-        'admin.users.create' => '',
         'admin.users.edit' => '',
         'admin.verifikasi.*' => '',
         'admin.metadata.*' => '',
@@ -128,21 +127,7 @@
         </div>
     </div>
 
-    @if (request()->routeIs('admin.metadata.*'))
-        <div class="w-full">
-            <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
-                <nav class="flex items-stretch gap-x-5 text-body sm:gap-x-6">
-                    <a href="{{ route('admin.metadata.kategori') }}" @class($tabClass(request()->routeIs('admin.metadata.kategori*')))>
-                        Kategori
-                    </a>
-
-                    <a href="{{ route('admin.metadata.lokasi') }}" @class($tabClass(request()->routeIs('admin.metadata.lokasi*')))>
-                        Lokasi
-                    </a>
-                </nav>
-            </div>
-        </div>
-    @elseif (! $isSimpleNav)
+    @if (! $isSimpleNav)
         <div class="w-full border-b border-black/10">
             <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
                 <nav class="flex items-stretch gap-x-5 text-body sm:gap-x-6">

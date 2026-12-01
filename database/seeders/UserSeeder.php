@@ -21,6 +21,14 @@ class UserSeeder extends Seeder
             'email_verified_at' => now(),
         ])->save();
 
+        $admin2 = User::firstOrNew(['email' => 'admin2@unsika.ac.id']);
+        $admin2->forceFill([
+            'name' => 'Admin 2',
+            'password' => Hash::make('admin2'),
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ])->save();
+
         for ($i = 1; $i <= 10; $i++) {
             $user = User::firstOrNew(['email' => "user{$i}@unsika.ac.id"]);
             $user->forceFill([

@@ -53,8 +53,12 @@ test('the kategori index shows usage counts and hides delete for used categories
     $this->actingAs($admin)
         ->get(route('admin.metadata.kategori'))
         ->assertOk()
-        ->assertSee('Kelola Metadata')
-        ->assertSee('Daftar Kategori')
+        ->assertSee('<h1 class="text-display font-display mb-[1.15em]">Kelola Metadata</h1>', false)
+        ->assertSee('Kelola Kategori')
+        ->assertSee('Kelola Lokasi')
+        ->assertSee('Slug')
+        ->assertSee('Digunakan')
+        ->assertSee('Aksi')
         ->assertSee('Elektronik')
         ->assertSee('Aksesoris')
         ->assertSee('1 laporan')
@@ -69,6 +73,18 @@ test('the kategori index shows usage counts and hides delete for used categories
         ->assertDontSee('Pencarian');
 });
 
+test('the kategori index searches by name or slug', function () {
+    $admin = metadataAdmin();
+    Category::factory()->create(['name' => 'Elektronik', 'slug' => 'elektronik']);
+    Category::factory()->create(['name' => 'Dokumen', 'slug' => 'dokumen']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.metadata.kategori', ['q' => 'Elektro']))
+        ->assertOk()
+        ->assertSee('Elektronik')
+        ->assertDontSee('Dokumen');
+});
+
 test('the lokasi index shows descriptions and hides delete for used locations', function () {
     $admin = metadataAdmin();
     $used = Location::factory()->create(['name' => 'Gedung A', 'description' => 'Gedung utama lantai 1']);
@@ -78,8 +94,13 @@ test('the lokasi index shows descriptions and hides delete for used locations', 
     $this->actingAs($admin)
         ->get(route('admin.metadata.lokasi'))
         ->assertOk()
+        ->assertSee('<h1 class="text-display font-display mb-[1.15em]">Kelola Metadata</h1>', false)
+        ->assertSee('Kelola Kategori')
         ->assertSee('Kelola Lokasi')
-        ->assertSee('Daftar Lokasi')
+        ->assertSee('Slug')
+        ->assertSee('Deskripsi')
+        ->assertSee('Digunakan')
+        ->assertSee('Aksi')
         ->assertSee('Gedung A')
         ->assertSee('Gedung utama lantai 1')
         ->assertSee('Gedung B')
@@ -87,6 +108,18 @@ test('the lokasi index shows descriptions and hides delete for used locations', 
         ->assertSee(route('admin.metadata.lokasi.edit', $used), false)
         ->assertSee('action="'.route('admin.metadata.lokasi.destroy', $unused).'"', false)
         ->assertDontSee('action="'.route('admin.metadata.lokasi.destroy', $used).'"', false);
+});
+
+test('the lokasi index searches by name, slug, or description', function () {
+    $admin = metadataAdmin();
+    Location::factory()->create(['name' => 'Gedung Rektorat', 'slug' => 'gedung-rektorat', 'description' => 'Lantai 1']);
+    Location::factory()->create(['name' => 'Perpustakaan', 'slug' => 'perpustakaan', 'description' => 'Ruang baca']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.metadata.lokasi', ['q' => 'Ruang baca']))
+        ->assertOk()
+        ->assertSee('Perpustakaan')
+        ->assertDontSee('Gedung Rektorat');
 });
 
 test('admin can create a category with a generated slug and audit trail', function () {

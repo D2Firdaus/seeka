@@ -18,13 +18,21 @@ class MetadataController extends Controller
     /**
      * Tampilkan daftar kategori beserta jumlah laporan yang memakainya.
      */
-    public function kategoriIndex(): View
+    public function kategoriIndex(Request $request): View
     {
+        $categories = Category::query()
+            ->withCount(['items' => fn ($query) => $query->withTrashed()])
+            ->when($request->filled('q'), fn ($query) => $query->where(function ($query) use ($request): void {
+                $search = '%'.$request->string('q').'%';
+                $query->where('name', 'like', $search)
+                    ->orWhere('slug', 'like', $search);
+            }))
+            ->orderBy('name')
+            ->paginate(10)
+            ->appends(array_filter($request->query(), fn ($value) => ! blank($value)));
+
         return view('admin.metadata.kategori.index', [
-            'categories' => Category::query()
-                ->withCount(['items' => fn ($query) => $query->withTrashed()])
-                ->orderBy('name')
-                ->get(),
+            'categories' => $categories,
         ]);
     }
 
@@ -141,13 +149,22 @@ class MetadataController extends Controller
     /**
      * Tampilkan daftar lokasi beserta jumlah laporan yang memakainya.
      */
-    public function lokasiIndex(): View
+    public function lokasiIndex(Request $request): View
     {
+        $locations = Location::query()
+            ->withCount(['items' => fn ($query) => $query->withTrashed()])
+            ->when($request->filled('q'), fn ($query) => $query->where(function ($query) use ($request): void {
+                $search = '%'.$request->string('q').'%';
+                $query->where('name', 'like', $search)
+                    ->orWhere('slug', 'like', $search)
+                    ->orWhere('description', 'like', $search);
+            }))
+            ->orderBy('name')
+            ->paginate(10)
+            ->appends(array_filter($request->query(), fn ($value) => ! blank($value)));
+
         return view('admin.metadata.lokasi.index', [
-            'locations' => Location::query()
-                ->withCount(['items' => fn ($query) => $query->withTrashed()])
-                ->orderBy('name')
-                ->get(),
+            'locations' => $locations,
         ]);
     }
 

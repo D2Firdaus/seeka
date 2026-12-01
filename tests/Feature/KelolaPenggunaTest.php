@@ -8,8 +8,6 @@ uses(RefreshDatabase::class);
 
 test('guests are redirected to login when managing users', function () {
     $this->get(route('admin.users'))->assertRedirect(route('login'));
-    $this->get(route('admin.users.create'))->assertRedirect(route('login'));
-    $this->post(route('admin.users.store'), [])->assertRedirect(route('login'));
     $this->delete(route('admin.users.destroy', User::factory()->create()))->assertRedirect(route('login'));
 });
 
@@ -18,9 +16,7 @@ test('regular users cannot manage users', function () {
     $other = User::factory()->create();
 
     $this->actingAs($user)->get(route('admin.users'))->assertForbidden();
-    $this->actingAs($user)->get(route('admin.users.create'))->assertForbidden();
     $this->actingAs($user)->get(route('admin.users.edit', $other))->assertForbidden();
-    $this->actingAs($user)->post(route('admin.users.store'), [])->assertForbidden();
     $this->actingAs($user)->patch(route('admin.users.update', $other), [])->assertForbidden();
     $this->actingAs($user)->delete(route('admin.users.destroy', $other))->assertForbidden();
 });
@@ -39,7 +35,12 @@ test('admin can view the user list with roles', function () {
         ->assertSee('Siti Aminah')
         ->assertSee('Admin')
         ->assertSee('Pengguna')
-        ->assertSee('Tambah Pengguna');
+        ->assertSee('Email')
+        ->assertSee('NIM / NIP')
+        ->assertSee('No. Telepon')
+        ->assertSee('Peran')
+        ->assertSee('Aksi')
+        ->assertDontSee('Tambah Pengguna');
 });
 
 test('admin can search users by name, email, or nim nip', function (string $column, string $value) {
@@ -70,52 +71,6 @@ test('admin can filter users by role', function () {
         ->assertOk()
         ->assertSee('Budi Santoso')
         ->assertDontSee('Nia Kurnia');
-});
-
-test('admin can create a user with the chosen role', function () {
-    $admin = User::factory()->create(['role' => 'admin']);
-
-    $this->actingAs($admin)
-        ->post(route('admin.users.store'), [
-            'name' => 'Budi Santoso',
-            'email' => 'budi@contoh.ac.id',
-            'nim_nip' => '1234567890',
-            'phone' => '6281234567890',
-            'role' => 'admin',
-            'password' => 'kata-sandi',
-            'password_confirmation' => 'kata-sandi',
-        ])
-        ->assertRedirect(route('admin.users'))
-        ->assertSessionHas('success');
-
-    $user = User::where('email', 'budi@contoh.ac.id')->firstOrFail();
-
-    expect($user->name)->toBe('Budi Santoso')
-        ->and($user->nim_nip)->toBe('1234567890')
-        ->and($user->phone)->toBe('6281234567890')
-        ->and($user->role)->toBe('admin')
-        ->and($user->hasVerifiedEmail())->toBeTrue()
-        ->and(Hash::check('kata-sandi', $user->password))->toBeTrue();
-});
-
-test('user creation validates required fields and duplicates', function () {
-    $admin = User::factory()->create(['role' => 'admin']);
-    User::factory()->create(['email' => 'budi@contoh.ac.id', 'nim_nip' => '1234567890']);
-
-    $this->actingAs($admin)
-        ->post(route('admin.users.store'), [
-            'name' => '',
-            'email' => 'budi@contoh.ac.id',
-            'nim_nip' => '1234567890',
-            'role' => 'superuser',
-            'password' => 'pendek',
-            'password_confirmation' => 'beda',
-        ])
-        ->assertSessionHasErrors(['name', 'email', 'nim_nip', 'role', 'password']);
-
-    $this->actingAs($admin)
-        ->post(route('admin.users.store'), [])
-        ->assertSessionHasErrors(['name', 'email', 'role', 'password']);
 });
 
 test('admin can update a user', function () {
