@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\PenemuanDilaporkanMail;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemMatch;
@@ -7,6 +8,7 @@ use App\Models\Location;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -152,8 +154,12 @@ test('finding form lists the users open found items for linking', function () {
 });
 
 test('user can submit a valid finding without photo creating found item, match, and audit log', function () {
+    Mail::fake();
+
+    $owner = User::factory()->create(['email' => 'pemilik@unsika.ac.id']);
     $user = User::factory()->create();
     $lostItem = Item::factory()->create([
+        'user_id' => $owner->user_id,
         'type' => 'lost',
         'status' => 'open',
         'title' => 'Flashdisk Sandisk 32GB',
@@ -183,10 +189,22 @@ test('user can submit a valid finding without photo creating found item, match, 
         'lost_item_id' => $lostItem->item_id,
         'found_item_id' => $foundItem->item_id,
         'pipeline_version' => 'manual',
-        'status' => 'new',
+        'status' => 'notified',
     ]);
 
     $match = ItemMatch::where('lost_item_id', $lostItem->item_id)->first();
+
+    $this->assertDatabaseHas('notifications', [
+        'user_id' => $owner->user_id,
+        'match_id' => $match->match_id,
+        'channel' => 'email',
+        'status' => 'sent',
+    ]);
+
+    Mail::assertSent(PenemuanDilaporkanMail::class, function (PenemuanDilaporkanMail $mail) use ($owner, $foundItem): bool {
+        return $mail->hasTo($owner->email)
+            && $mail->foundItem->is($foundItem);
+    });
 
     $this->assertDatabaseHas('audit_logs', [
         'user_id' => $user->user_id,
@@ -197,6 +215,7 @@ test('user can submit a valid finding without photo creating found item, match, 
 });
 
 test('user can submit a finding with photo upload', function () {
+    Mail::fake();
     Storage::fake('public');
 
     $user = User::factory()->create();
@@ -228,6 +247,8 @@ test('user can submit a finding with photo upload', function () {
 });
 
 test('user can submit a finding by linking an existing found item', function () {
+    Mail::fake();
+
     $user = User::factory()->create();
     $lostItem = Item::factory()->create(['type' => 'lost', 'status' => 'open']);
 
@@ -251,8 +272,42 @@ test('user can submit a finding by linking an existing found item', function () 
     $this->assertDatabaseHas('item_matches', [
         'lost_item_id' => $lostItem->item_id,
         'found_item_id' => $existingFound->item_id,
-        'status' => 'new',
+        'status' => 'notified',
     ]);
+});
+
+test('finding notification email does not expose storage location or hidden details', function () {
+    $owner = User::factory()->create(['name' => 'Pemilik Barang']);
+    $finder = User::factory()->create(['name' => 'Penemu Barang']);
+
+    $lostItem = Item::factory()->create([
+        'user_id' => $owner->user_id,
+        'type' => 'lost',
+        'title' => 'Dompet Kulit Coklat',
+        'hidden_detail' => 'Ada foto keluarga di selipan dalam.',
+    ]);
+
+    $foundItem = Item::factory()->create([
+        'user_id' => $finder->user_id,
+        'type' => 'found',
+        'title' => 'Temuan: Dompet Kulit Coklat',
+        'storage_location' => 'Loker Khusus Satpam Lantai 1',
+        'hidden_detail' => 'Terdapat kartu ATM BRI.',
+    ]);
+
+    $mailable = new PenemuanDilaporkanMail(
+        $lostItem,
+        $foundItem,
+        $finder,
+        'Ditemukan di bangku taman fakultas.',
+    );
+
+    $mailable->assertSeeInHtml('Dompet Kulit Coklat');
+    $mailable->assertSeeInHtml('Ditemukan di bangku taman fakultas.');
+    $mailable->assertSeeInHtml(route('klaim.create', $foundItem));
+    $mailable->assertDontSeeInHtml('Loker Khusus Satpam Lantai 1');
+    $mailable->assertDontSeeInHtml('Ada foto keluarga di selipan dalam.');
+    $mailable->assertDontSeeInHtml('Terdapat kartu ATM BRI.');
 });
 
 test('finding submission fails when description is missing or too short', function () {
