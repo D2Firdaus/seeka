@@ -132,6 +132,13 @@
 
                             <td class="px-4 py-3.5 whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1">
+                                    <label for="{{ $toggleId }}"
+                                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-ink-soft transition hover:bg-black/5 hover:text-primary"
+                                        title="Detail Klaim"
+                                        aria-label="Detail Klaim">
+                                        <x-icons.search class="h-5 w-5" />
+                                    </label>
+
                                     @if ($claim->status === 'pending')
                                         <a href="{{ route('klaim.edit', $claim) }}"
                                             class="flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition hover:bg-black/5 hover:text-primary"
@@ -152,10 +159,19 @@
                                             </button>
                                         </form>
                                     @else
-                                        <label for="{{ $toggleId }}"
-                                            class="cursor-pointer rounded-control border-[0.5px] border-line px-3 py-1 text-caption font-semibold text-primary transition hover:bg-primary/5">
-                                            Detail
-                                        </label>
+                                        <button type="button" disabled
+                                            class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                            title="Klaim yang sudah diproses tidak dapat diubah"
+                                            aria-label="Ubah klaim dinonaktifkan">
+                                            <x-icons.edit class="h-5 w-5" />
+                                        </button>
+
+                                        <button type="button" disabled
+                                            class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-control text-ink-soft opacity-30"
+                                            title="Klaim yang sudah diproses tidak dapat ditarik"
+                                            aria-label="Tarik klaim dinonaktifkan">
+                                            <x-icons.trash class="h-5 w-5" />
+                                        </button>
                                     @endif
                                 </div>
                             </td>

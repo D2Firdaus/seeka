@@ -137,7 +137,7 @@ test('processed claims show no actions on the index', function () {
         ->assertOk()
         ->assertDontSee('aria-label="Ubah Klaim"', false)
         ->assertDontSee('aria-label="Tarik Klaim"', false)
-        ->assertSee('Detail');
+        ->assertSee('aria-label="Detail Klaim"', false);
 });
 
 test('the index page shows table headers matching laporan saya', function () {

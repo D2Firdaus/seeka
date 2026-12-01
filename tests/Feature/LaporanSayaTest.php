@@ -62,6 +62,7 @@ test('the index page includes closed reports and does not show edit or close act
         ->assertOk()
         ->assertSee('Dompet Tertutup')
         ->assertSee('Ditutup')
+        ->assertSee('aria-label="Detail Laporan"', false)
         ->assertDontSee('title="Tutup Laporan"', false)
         ->assertDontSee('aria-label="Edit Laporan"', false)
         ->assertDontSee('aria-label="Tutup Laporan"', false);
