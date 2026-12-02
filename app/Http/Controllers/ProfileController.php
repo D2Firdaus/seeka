@@ -18,17 +18,20 @@ class ProfileController extends Controller
 
         $user->load([
             'items' => fn ($query) => $query->with(['category', 'location', 'images'])->latest('created_at')->limit(3),
-            'claims' => fn ($query) => $query->with(['foundItem.category', 'foundItem.images'])->latest('created_at')->limit(3),
+            'claims' => fn ($query) => $query->with(['foundItem.category', 'foundItem.location', 'foundItem.images'])->latest('created_at')->limit(3),
             'disputesReported' => fn ($query) => $query->with(['claim.foundItem.category', 'claim.foundItem.images'])->latest('created_at')->limit(3),
         ]);
 
         $stats = [
             'lostReports' => $user->items()->where('type', 'lost')->count(),
             'foundReports' => $user->items()->where('type', 'found')->count(),
+            'openReports' => $user->items()->where('status', 'open')->count(),
             'claims' => $user->claims()->count(),
             'pendingClaims' => $user->claims()->where('status', 'pending')->count(),
+            'approvedClaims' => $user->claims()->where('status', 'approved')->count(),
             'disputes' => $user->disputesReported()->count(),
             'openDisputes' => $user->disputesReported()->where('status', 'open')->count(),
+            'resolvedDisputes' => $user->disputesReported()->where('status', 'resolved')->count(),
         ];
 
         return view('profil.show', [

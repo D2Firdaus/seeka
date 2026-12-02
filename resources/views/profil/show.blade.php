@@ -160,28 +160,45 @@
             <div class="min-w-0 flex-1">
                 {{-- Kartu Statistik --}}
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <section class="rounded-control border-[0.5px] border-line bg-white p-5">
-                        <p class="text-caption text-muted">Laporan</p>
-                        <p class="mt-1 text-headline font-display text-ink">
-                            {{ $stats['lostReports'] + $stats['foundReports'] }}
+                    <section class="rounded-control border-[0.5px] border-line bg-white p-5 shadow-2xs transition hover:border-black/40">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-body-sm text-muted">Laporan</p>
+                            <span class="inline-flex shrink-0 items-center rounded-control border-[0.5px] border-black/15 bg-black/5 px-2 py-0.5 text-caption font-semibold text-muted tabular-nums">
+                                {{ $stats['openReports'] }} terbuka
+                            </span>
+                        </div>
+                        <p class="mt-3 text-headline font-display text-ink tabular-nums">
+                            {{ number_format($stats['lostReports'] + $stats['foundReports'], 0, ',', '.') }}
                         </p>
-                        <p class="mt-1 text-body-sm text-muted">
+                        <p class="mt-2 text-caption text-muted">
                             {{ $stats['lostReports'] }} kehilangan · {{ $stats['foundReports'] }} penemuan
                         </p>
                     </section>
 
-                    <section class="rounded-control border-[0.5px] border-line bg-white p-5">
-                        <p class="text-caption text-muted">Klaim</p>
-                        <p class="mt-1 text-headline font-display text-ink">{{ $stats['claims'] }}</p>
-                        <p class="mt-1 text-body-sm text-muted">{{ $stats['pendingClaims'] }} menunggu verifikasi</p>
+                    <section class="rounded-control border-[0.5px] border-line bg-white p-5 shadow-2xs transition hover:border-black/40">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-body-sm text-muted">Klaim</p>
+                            <span class="inline-flex shrink-0 items-center rounded-control border-[0.5px] border-green-600/30 bg-green-50 px-2 py-0.5 text-caption font-semibold text-green-700 tabular-nums">
+                                {{ $stats['approvedClaims'] }} disetujui
+                            </span>
+                        </div>
+                        <p class="mt-3 text-headline font-display text-ink tabular-nums">
+                            {{ number_format($stats['claims'], 0, ',', '.') }}
+                        </p>
+                        <p class="mt-2 text-caption text-muted">{{ $stats['pendingClaims'] }} menunggu verifikasi</p>
                     </section>
 
-                    <section class="rounded-control border-[0.5px] border-line bg-white p-5">
-                        <p class="text-caption text-muted">Banding</p>
-                        <p class="mt-1 text-headline font-display text-ink">
-                            {{ $stats['disputes'] }}
+                    <section class="rounded-control border-[0.5px] border-line bg-white p-5 shadow-2xs transition hover:border-black/40">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-body-sm text-muted">Banding</p>
+                            <span class="inline-flex shrink-0 items-center rounded-control border-[0.5px] border-green-600/30 bg-green-50 px-2 py-0.5 text-caption font-semibold text-green-700 tabular-nums">
+                                {{ $stats['resolvedDisputes'] }} diterima
+                            </span>
+                        </div>
+                        <p class="mt-3 text-headline font-display text-ink tabular-nums">
+                            {{ number_format($stats['disputes'], 0, ',', '.') }}
                         </p>
-                        <p class="mt-1 text-body-sm text-muted">
+                        <p class="mt-2 text-caption text-muted">
                             {{ $stats['openDisputes'] }} terbuka
                         </p>
                     </section>
@@ -195,12 +212,13 @@
                         <a href="{{ route('laporan.saya') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                     </div>
 
-                    <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white">
+                    <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white shadow-2xs">
                         <table class="w-full border-collapse text-left">
                             <thead>
                                 <tr class="border-b border-black/10 bg-black/[0.025]">
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Barang</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Kategori</th>
+                                    <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Lokasi</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tanggal</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tipe</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Status</th>
@@ -208,9 +226,12 @@
                             </thead>
                             <tbody class="divide-y divide-black/10">
                                 @forelse ($user->items as $item)
+                                    @php
+                                        $itemToggleId = 'profile-item-detail-' . $item->item_id;
+                                    @endphp
                                     <tr class="transition hover:bg-black/[0.015]">
                                         <td class="px-4 py-3.5">
-                                            <div class="flex min-w-[12rem] max-w-xs items-center gap-3.5">
+                                            <label for="{{ $itemToggleId }}" class="group flex min-w-[12rem] max-w-xs cursor-pointer items-center gap-3.5">
                                                 <div class="size-11 shrink-0 overflow-hidden rounded-control bg-black/5">
                                                     @if ($item->images->isNotEmpty())
                                                         <img src="{{ asset('storage/' . $item->images->first()->path) }}"
@@ -222,12 +243,16 @@
                                                     @endif
                                                 </div>
 
-                                                <span class="truncate text-body font-semibold text-ink">{{ $item->title }}</span>
-                                            </div>
+                                                <span class="truncate text-body font-semibold text-ink transition group-hover:text-primary">{{ $item->title }}</span>
+                                            </label>
                                         </td>
 
                                         <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
                                             {{ $item->category->name }}
+                                        </td>
+
+                                        <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                            {{ $item->location->name }}
                                         </td>
 
                                         <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
@@ -263,7 +288,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="p-6 text-center text-body-sm text-muted">
+                                        <td colspan="6" class="p-6 text-center text-body-sm text-muted">
                                             Belum ada laporan.
                                             <a href="{{ route('lapor.kehilangan') }}" class="font-semibold text-primary transition hover:underline">Buat laporan kehilangan</a>
                                             atau
@@ -274,6 +299,13 @@
                             </tbody>
                         </table>
                     </div>
+
+                    @foreach ($user->items as $item)
+                        <div>
+                            <input type="checkbox" id="profile-item-detail-{{ $item->item_id }}" class="detail-toggle peer sr-only" />
+                            <x-item-detail-modal :item="$item" :toggleId="'profile-item-detail-' . $item->item_id" :owner="true" />
+                        </div>
+                    @endforeach
                 </section>
 
                 {{-- Klaim Terbaru --}}
@@ -284,21 +316,30 @@
                         <a href="{{ route('klaim.saya') }}" class="shrink-0 text-label text-primary transition hover:underline">Lihat semua</a>
                     </div>
 
-                    <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white">
+                    <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white shadow-2xs">
                         <table class="w-full border-collapse text-left">
                             <thead>
                                 <tr class="border-b border-black/10 bg-black/[0.025]">
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Barang</th>
+                                    <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Kategori</th>
+                                    <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Lokasi</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tanggal Klaim</th>
-                                    <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Catatan</th>
+                                    <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tipe</th>
                                     <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-black/10">
                                 @forelse ($user->claims as $claim)
+                                    @php
+                                        $claimToggleId = 'profile-claim-detail-' . $claim->claim_id;
+                                    @endphp
                                     <tr class="transition hover:bg-black/[0.015]">
                                         <td class="px-4 py-3.5">
-                                            <div class="flex min-w-[12rem] max-w-xs items-center gap-3.5">
+                                            @if ($claim->foundItem)
+                                                <label for="{{ $claimToggleId }}" class="group flex min-w-[12rem] max-w-xs cursor-pointer items-center gap-3.5">
+                                            @else
+                                                <div class="flex min-w-[12rem] max-w-xs items-center gap-3.5">
+                                            @endif
                                                 <div class="size-11 shrink-0 overflow-hidden rounded-control bg-black/5">
                                                     @if ($claim->foundItem?->images?->isNotEmpty())
                                                         <img src="{{ asset('storage/' . $claim->foundItem->images->first()->path) }}"
@@ -310,18 +351,43 @@
                                                     @endif
                                                 </div>
 
-                                                <span class="truncate text-body font-semibold text-ink">
+                                                <span @class([
+                                                    'truncate text-body font-semibold text-ink',
+                                                    'transition group-hover:text-primary' => (bool) $claim->foundItem,
+                                                ])>
                                                     {{ $claim->foundItem?->title ?? 'Barang temuan' }}
                                                 </span>
-                                            </div>
+                                            @if ($claim->foundItem)
+                                                </label>
+                                            @else
+                                                </div>
+                                            @endif
+                                        </td>
+
+                                        <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                            {{ $claim->foundItem?->category?->name ?? '-' }}
+                                        </td>
+
+                                        <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                            {{ $claim->foundItem?->location?->name ?? '-' }}
                                         </td>
 
                                         <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
                                             {{ $claim->created_at->locale('id')->translatedFormat('j M Y') }}
                                         </td>
 
-                                        <td class="max-w-xs px-4 py-3.5 text-body-sm text-muted">
-                                            <span class="block truncate">{{ $claim->admin_note ?: '-' }}</span>
+                                        <td class="px-4 py-3.5 whitespace-nowrap">
+                                            @if ($claim->foundItem)
+                                                <span @class([
+                                                    'inline-flex items-center rounded-control border-[0.5px] px-2.5 py-0.5 text-caption font-semibold',
+                                                    'bg-lost border-lost text-surface' => $claim->foundItem->type === 'lost',
+                                                    'bg-found border-found text-surface' => $claim->foundItem->type === 'found',
+                                                ])>
+                                                    {{ $claim->foundItem->type === 'lost' ? 'Kehilangan' : 'Penemuan' }}
+                                                </span>
+                                            @else
+                                                <span class="text-body-sm text-muted">-</span>
+                                            @endif
                                         </td>
 
                                         <td class="px-4 py-3.5 whitespace-nowrap">
@@ -334,19 +400,40 @@
                                                 {{ match ($claim->status) {
                                                     'approved' => 'Disetujui',
                                                     'rejected' => 'Ditolak',
-                                                    default => 'Menunggu',
+                                                    default => 'Menunggu Verifikasi',
                                                 } }}
                                             </span>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="p-6 text-center text-body-sm text-muted">Belum ada pengajuan klaim.</td>
+                                        <td colspan="6" class="p-6 text-center text-body-sm text-muted">Belum ada pengajuan klaim.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
+
+                    @foreach ($user->claims as $claim)
+                        @if ($claim->foundItem)
+                            <div>
+                                <input type="checkbox" id="profile-claim-detail-{{ $claim->claim_id }}" class="detail-toggle peer sr-only" />
+                                <x-item-detail-modal :item="$claim->foundItem" :toggleId="'profile-claim-detail-' . $claim->claim_id" :showAction="false">
+                                    <div class="border-t border-line/30 px-5 pt-4 pb-6">
+                                        <h3 class="text-subtitle font-display mb-2">Bukti Kepemilikan Anda</h3>
+                                        <p class="text-body-sm text-ink-soft whitespace-pre-line">{{ $claim->proof_description }}</p>
+
+                                        @if ($claim->admin_note)
+                                            <div class="mt-4">
+                                                <h4 class="text-label text-ink mb-1">Catatan Admin</h4>
+                                                <p class="text-body-sm text-muted whitespace-pre-line">{{ $claim->admin_note }}</p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </x-item-detail-modal>
+                            </div>
+                        @endif
+                    @endforeach
                 </section>
 
                 {{-- Banding Terbaru --}}
@@ -354,11 +441,12 @@
                     <section class="mt-8">
                         <h2 class="text-title font-display">Banding Terbaru</h2>
 
-                        <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white">
+                        <div class="mt-4 overflow-x-auto rounded-control border-[0.5px] border-line bg-white shadow-2xs">
                             <table class="w-full border-collapse text-left">
                                 <thead>
                                     <tr class="border-b border-black/10 bg-black/[0.025]">
                                         <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Barang</th>
+                                        <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Kategori</th>
                                         <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Tanggal Banding</th>
                                         <th scope="col" class="px-4 py-3 text-label text-ink-soft whitespace-nowrap">Status</th>
                                     </tr>
@@ -386,6 +474,10 @@
                                             </td>
 
                                             <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
+                                                {{ $dispute->claim?->foundItem?->category?->name ?? '-' }}
+                                            </td>
+
+                                            <td class="px-4 py-3.5 text-body-sm text-muted whitespace-nowrap">
                                                 {{ $dispute->created_at->locale('id')->translatedFormat('j M Y') }}
                                             </td>
 
@@ -397,7 +489,7 @@
                                                     'bg-primary border-primary text-surface' => $dispute->status === 'dismissed',
                                                 ])>
                                                     {{ match ($dispute->status) {
-                                                        'resolved' => 'Selesai',
+                                                        'resolved' => 'Diterima',
                                                         'dismissed' => 'Ditolak',
                                                         default => 'Terbuka',
                                                     } }}
