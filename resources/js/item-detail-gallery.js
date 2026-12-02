@@ -26,9 +26,10 @@ document.addEventListener('click', (event) => {
     // Update active state on thumbnails
     gallery.querySelectorAll('[data-thumb-index]').forEach((btn) => {
         const active = btn === thumb;
-        btn.classList.toggle('ring-primary', active);
-        btn.classList.toggle('ring-transparent', !active);
-        btn.classList.toggle('opacity-60', !active);
+        btn.classList.toggle('border-primary', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('opacity-50', !active);
+        btn.classList.toggle('hover:opacity-100', !active);
     });
 });
 
@@ -43,5 +44,6 @@ document.addEventListener('keydown', (event) => {
     const checked = document.querySelector('.detail-toggle:checked');
     if (checked) {
         checked.checked = false;
+        checked.dispatchEvent(new Event('change', { bubbles: true }));
     }
 });

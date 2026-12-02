@@ -31,16 +31,26 @@ function syncScrollbarGutterWidth() {
 syncScrollbarGutterWidth();
 window.addEventListener('resize', syncScrollbarGutterWidth);
 
-// Lock the page scroll while the filter drawer is open (class instead of :has()
-// so the style recalculation does not interrupt the opening animation).
+// Lock the page scroll while the filter drawer or a detail modal is open
+// (class instead of :has() so style recalculation does not interrupt animations).
 document.addEventListener('change', (event) => {
     const toggle = event.target;
 
-    if (!(toggle instanceof HTMLInputElement) || toggle.id !== 'filter-modal-toggle') {
+    if (!(toggle instanceof HTMLInputElement)) {
         return;
     }
 
-    document.documentElement.classList.toggle('filter-open', toggle.checked);
+    if (toggle.id === 'filter-modal-toggle') {
+        document.documentElement.classList.toggle('filter-open', toggle.checked);
+        return;
+    }
+
+    if (toggle.classList.contains('detail-toggle')) {
+        document.documentElement.classList.toggle(
+            'detail-open',
+            document.querySelector('.detail-toggle:checked') !== null,
+        );
+    }
 });
 
 

@@ -47,10 +47,10 @@
 @endphp
 
 <label for="{{ $toggleId }}"
-    class="detail-overlay invisible fixed inset-0 z-50 cursor-pointer bg-black/50 opacity-0 backdrop-blur-[2px] [transition:opacity_200ms_ease-out,visibility_10ms]"
+    class="detail-overlay fixed inset-0 z-50 cursor-pointer bg-black/50 backdrop-blur-[2px]"
     aria-hidden="true"></label>
 
-<div class="detail-panel invisible fixed inset-0 z-50 flex items-end justify-center opacity-0 [transition:opacity_200ms_ease-out,visibility_200ms]"
+<div class="detail-panel fixed inset-0 z-50 flex items-end justify-center"
     id="detail-{{ $item->item_id }}">
 
     <div
@@ -100,16 +100,16 @@
                         </div>
 
                         @if ($images->count() > 1)
-                            <div class="mt-2 flex gap-2 overflow-x-auto pb-1 sm:mt-3">
+                            <div class="mt-2 flex flex-wrap gap-2 pb-1 sm:mt-3">
                                 @foreach ($images as $index => $image)
                                     <button type="button" aria-label="Lihat foto {{ $index + 1 }}" @class([
-                                        'size-16 shrink-0 overflow-hidden rounded-control bg-black/5 ring-2 ring-inset transition hover:opacity-100 sm:size-20',
-                                        'ring-primary' => $index === 0,
-                                        'opacity-60 ring-transparent' => $index !== 0,
+                                        'size-16 shrink-0 rounded-control border-2 p-0.5 transition-colors sm:size-20',
+                                        'border-primary' => $index === 0,
+                                        'border-transparent opacity-50 hover:opacity-100' => $index !== 0,
                                     ])
                                         data-thumb-index="{{ $index }}" data-thumb-src="{{ asset('storage/' . $image->path) }}">
                                         <img src="{{ asset('storage/' . $image->path) }}" alt=""
-                                            class="h-full w-full object-cover" />
+                                            class="h-full w-full rounded-[2px] object-cover" />
                                     </button>
                                 @endforeach
                             </div>
